@@ -45,6 +45,8 @@
   "structural_checks_passed": 41,
   "apk_sha256": "8cc558017f042aaea3d0e7817c8fcee34e3406f9a555bfe81e1a107424bc3234",
   "runtime_tested": false,
-  "runtime_limitation": "Core controls and Back fix were hardware-confirmed on RP6 in v1.1.1; the v1.1.2 branding update still needs RP6 confirmation.",
+  "runtime_limitation": "Core controls and Back fix were hardware-confirmed on RP6 in v1.1.1. v1.1.2 title branding passed Godot runtime checks; final appearance on RP6 awaits confirmation.",
+  "godot_runtime_checks_passed": 20,
+  "branding_runtime_tested": true,
   "hardware_confirmed_core_version": "1.1.1"
 }

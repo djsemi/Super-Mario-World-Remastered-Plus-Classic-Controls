@@ -26,7 +26,7 @@ It appears as **Super Mario World Remastered+ CC** and installs alongside the or
 
 ## Validation and additional testing
 
-The maintainer confirmed that A-button spin jump works and an edge swipe no longer kills/restarts the game on the Retroid Pocket 6. The GitHub Actions build also passed 14 structural checks and 13 Godot runtime checks. This does not certify every device or gameplay scenario.
+The maintainer confirmed that A-button spin jump works and an edge swipe no longer kills/restarts the game on the Retroid Pocket 6. The GitHub Actions build also passed 41 structural checks and 20 Godot runtime checks. This does not certify every device or gameplay scenario.
 
 Additional useful checks:
 
