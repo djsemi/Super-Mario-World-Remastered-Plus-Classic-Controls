@@ -17,6 +17,16 @@
   ],
   "structural_checks_passed": 14,
   "apk_sha256": "3cad2130e72afb68269c55fc422a0ea73b72e66083aea1a093f2f5490a9b2a57",
-  "runtime_tested": false,
-  "runtime_limitation": "Android gameplay and physical controller/Back-gesture validation pending."
+  "runtime_tested": true,
+  "godot_runtime_checks_passed": 13,
+  "hardware_validation": {
+    "device": "Retroid Pocket 6",
+    "reported_by": "maintainer",
+    "confirmed": [
+      "Physical A-button spin jump works",
+      "Android edge swipe no longer kills or restarts the game"
+    ],
+    "scope": "Maintainer-reported hardware verification; other devices and unreported gameplay scenarios not certified."
+  },
+  "stable_release": "v1.1.1"
 }

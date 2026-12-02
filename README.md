@@ -2,7 +2,7 @@
 
 An unofficial patch for BTFighter's **v1.1 No Touch UI Android build**, focused on Nintendo-style handheld controls and Android Back navigation.
 
-**Experimental prerelease: APK signatures and package contents have been checked; Android gameplay has not yet been verified.** Reports from Retroid Pocket 6 and other handheld users are welcome.
+**Stable v1.1.1: A-button spin jump and Android edge-swipe behavior have been confirmed on a Retroid Pocket 6 by the maintainer.** Other device configurations are welcome to report their results.
 
 ## What changes
 
@@ -15,11 +15,17 @@ Physical button labels depend on the handheld's Android controller-layout settin
 
 ## Install
 
-Download **`SMW-RP6-Test.apk` from Releases**. That is the installable file.
+[**Download the v1.1.1 APK**](https://github.com/djsemi/Super-Mario-World-Remastered-Plus-Classic-Controls/releases/download/v1.1.1/SMW-RP6-Test.apk) · [Release notes](https://github.com/djsemi/Super-Mario-World-Remastered-Plus-Classic-Controls/releases/tag/v1.1.1)
+
+The stable release uses the exact APK verified on the RP6. Its filename and installed app label are retained from the test build.
 
 It appears as **Super Mario World RP6 Test** and installs alongside the original app. Keep the original installation while testing. The test package has its own internal saves, and may ask you to select your own original Super Mario World ROM again. No ROM is supplied here.
 
-## Please test
+## Validation and additional testing
+
+The maintainer confirmed that A-button spin jump works and an edge swipe no longer kills/restarts the game on the Retroid Pocket 6. The GitHub Actions build also passed 14 structural checks and 13 Godot runtime checks. This does not certify every device or gameplay scenario.
+
+Additional useful checks:
 
 1. Normal jump, spin jump from the ground, and running while jumping.
 2. Controls after using player/controller setup.
