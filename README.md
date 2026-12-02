@@ -1,11 +1,14 @@
+![Super Mario World Remastered Plus Classic Controls](branding/banner.png)
+
 # Super Mario World Remastered Plus — Classic Controls
 
 An unofficial patch for BTFighter's **v1.1 No Touch UI Android build**, focused on Nintendo-style handheld controls and Android Back navigation.
 
-**Stable v1.1.1: A-button spin jump and Android edge-swipe behavior have been confirmed on a Retroid Pocket 6 by the maintainer.** Other device configurations are welcome to report their results.
+**Classic Controls: A-button spin jump and Android edge-swipe behavior were confirmed on a Retroid Pocket 6 in v1.1.1.** Version 1.1.2 adds the custom icon, title-screen subtitle, and final app name. Other device configurations are welcome to report their results.
 
 ## What changes
 
+- **Custom icon and title-screen “Classic Controls” subtitle**, using the supplied pixel-art branding.
 - **A (east face button) → spin jump** for player one, with the Retroid set to Nintendo button layout.
 - **B (south face button) → regular jump**. Player setup also uses these mappings instead of assigning both face buttons to regular jump.
 - An inward **Android Back edge swipe opens the existing pause menu** during a level or on the world map, instead of allowing Godot to exit. Repeated Back gestures keep it paused; select Resume to continue.
@@ -15,11 +18,11 @@ Physical button labels depend on the handheld's Android controller-layout settin
 
 ## Install
 
-[**Download the v1.1.1 APK**](https://github.com/djsemi/Super-Mario-World-Remastered-Plus-Classic-Controls/releases/download/v1.1.1/SMW-RP6-Test.apk) · [Release notes](https://github.com/djsemi/Super-Mario-World-Remastered-Plus-Classic-Controls/releases/tag/v1.1.1)
+[**Download the v1.1.2 APK**](https://github.com/djsemi/Super-Mario-World-Remastered-Plus-Classic-Controls/releases/download/v1.1.2/SMW-Classic-Controls.apk) · [Release notes](https://github.com/djsemi/Super-Mario-World-Remastered-Plus-Classic-Controls/releases/tag/v1.1.2)
 
-The stable release uses the exact APK verified on the RP6. Its filename and installed app label are retained from the test build.
+Version 1.1.2 uses the same Classic Controls package and release signing key as v1.1.1, so it installs as an update and retains your Classic Controls saves. The custom title-screen badge follows the original logo and disappears during player setup.
 
-It appears as **Super Mario World RP6 Test** and installs alongside the original app. Keep the original installation while testing. The test package has its own internal saves, and may ask you to select your own original Super Mario World ROM again. No ROM is supplied here.
+It appears as **Super Mario World Remastered+ CC** and installs alongside the original app. Keep the original installation while testing. The test package has its own internal saves, and may ask you to select your own original Super Mario World ROM again. No ROM is supplied here.
 
 ## Validation and additional testing
 
@@ -37,25 +40,25 @@ For an issue, include the APK version, device, Android version, controller-layou
 
 ## Build from the original APK
 
-Requires Python 3, a JDK with `keytool`, and Android SDK Build Tools (`zipalign`, `apksigner`). No Python packages are required.
+Requires Python 3, ImageMagick, a JDK with `keytool`, and Android SDK Build Tools (`zipalign`, `apksigner`). No Python packages are required.
 
 ```sh
 python3 tools/download_input.py
 python3 tools/build_patch.py
-zipalign -f -p 4 output/SMW-RP6-Test-unsigned.apk output/SMW-RP6-Test-aligned.apk
+zipalign -f -p 4 output/SMW-Classic-Controls-unsigned.apk output/SMW-Classic-Controls-aligned.apk
 
 # Create this key once, and retain it privately for future compatible updates.
 keytool -genkeypair -keystore test.jks -storetype JKS -alias smw-test \
   -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=SMW Local Test"
 
 apksigner sign --ks test.jks --ks-key-alias smw-test \
-  --out output/SMW-RP6-Test.apk output/SMW-RP6-Test-aligned.apk
-apksigner verify --verbose output/SMW-RP6-Test.apk
-zipalign -c -p 4 output/SMW-RP6-Test.apk
+  --out output/SMW-Classic-Controls.apk output/SMW-Classic-Controls-aligned.apk
+apksigner verify --verbose output/SMW-Classic-Controls.apk
+zipalign -c -p 4 output/SMW-Classic-Controls.apk
 python3 tools/verify_patch.py
 ```
 
-Only publish the signed `SMW-RP6-Test.apk`; unsigned/aligned APKs are intermediate files. Builds signed with different keys cannot update one another in place. Repository CI uses a temporary test key and produces a separately downloadable test artifact; retain one private release key for published updates.
+Only publish the signed `SMW-Classic-Controls.apk`; unsigned/aligned APKs are intermediate files. Builds signed with different keys cannot update one another in place. Repository CI uses a temporary test key and produces a separately downloadable test artifact; retain one private release key for published updates.
 
 ## How it works
 

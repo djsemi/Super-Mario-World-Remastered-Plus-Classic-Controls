@@ -13,20 +13,38 @@
     "Only intended APK entries changed; native libraries, DEX, and game content preserved",
     "Test package has separate Android identity",
     "Original file-provider authority removed from test manifest",
-    "Packaged Back handler matches editable source"
+    "Packaged Back handler matches editable source",
+    "Title-screen branding autoload registered",
+    "App title has final Classic Controls branding",
+    "Title-screen atlas uses the supplied original banner",
+    "Launcher icon matches: mipmap-xxxhdpi-v4/icon.png",
+    "Launcher icon matches: mipmap-xxxhdpi-v4/icon_background.png",
+    "Launcher icon matches: mipmap-xxxhdpi-v4/icon_monochrome.png",
+    "Launcher icon matches: mipmap-xxxhdpi-v4/icon_foreground.png",
+    "Launcher icon matches: mipmap-hdpi-v4/icon.png",
+    "Launcher icon matches: mipmap-hdpi-v4/icon_background.png",
+    "Launcher icon matches: mipmap-hdpi-v4/icon_monochrome.png",
+    "Launcher icon matches: mipmap-hdpi-v4/icon_foreground.png",
+    "Launcher icon matches: mipmap-xhdpi-v4/icon.png",
+    "Launcher icon matches: mipmap-xhdpi-v4/icon_background.png",
+    "Launcher icon matches: mipmap-xhdpi-v4/icon_monochrome.png",
+    "Launcher icon matches: mipmap-xhdpi-v4/icon_foreground.png",
+    "Launcher icon matches: mipmap-mdpi-v4/icon.png",
+    "Launcher icon matches: mipmap-mdpi-v4/icon_background.png",
+    "Launcher icon matches: mipmap-mdpi-v4/icon_monochrome.png",
+    "Launcher icon matches: mipmap-mdpi-v4/icon_foreground.png",
+    "Launcher icon matches: mipmap/icon.png",
+    "Launcher icon matches: mipmap/icon_background.png",
+    "Launcher icon matches: mipmap/icon_monochrome.png",
+    "Launcher icon matches: mipmap/icon_foreground.png",
+    "Launcher icon matches: mipmap-xxhdpi-v4/icon.png",
+    "Launcher icon matches: mipmap-xxhdpi-v4/icon_background.png",
+    "Launcher icon matches: mipmap-xxhdpi-v4/icon_monochrome.png",
+    "Launcher icon matches: mipmap-xxhdpi-v4/icon_foreground.png"
   ],
-  "structural_checks_passed": 14,
-  "apk_sha256": "3cad2130e72afb68269c55fc422a0ea73b72e66083aea1a093f2f5490a9b2a57",
-  "runtime_tested": true,
-  "godot_runtime_checks_passed": 13,
-  "hardware_validation": {
-    "device": "Retroid Pocket 6",
-    "reported_by": "maintainer",
-    "confirmed": [
-      "Physical A-button spin jump works",
-      "Android edge swipe no longer kills or restarts the game"
-    ],
-    "scope": "Maintainer-reported hardware verification; other devices and unreported gameplay scenarios not certified."
-  },
-  "stable_release": "v1.1.1"
+  "structural_checks_passed": 41,
+  "apk_sha256": "8cc558017f042aaea3d0e7817c8fcee34e3406f9a555bfe81e1a107424bc3234",
+  "runtime_tested": false,
+  "runtime_limitation": "Core controls and Back fix were hardware-confirmed on RP6 in v1.1.1; the v1.1.2 branding update still needs RP6 confirmation.",
+  "hardware_confirmed_core_version": "1.1.1"
 }

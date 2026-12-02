@@ -23,6 +23,8 @@ jobs:
           java-version: '17'
       - name: Download pinned upstream APK
         run: python3 tools/download_input.py
+      - name: Ensure ImageMagick is available
+        run: command -v magick || command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
       - name: Patch game data
         run: python3 tools/build_patch.py
       - name: Validate Back handler in Godot
@@ -32,7 +34,10 @@ jobs:
           curl --fail --location --retry 2 https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
           chmod +x "$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64"
-          python3 -c "import zipfile,pathlib; pathlib.Path('output/project.binary').write_bytes(zipfile.ZipFile('output/SMW-RP6-Test-unsigned.apk').read('assets/project.binary'))"
+          python3 -c "import zipfile,pathlib; pathlib.Path('output/project.binary').write_bytes(zipfile.ZipFile('output/SMW-Classic-Controls-unsigned.apk').read('assets/project.binary'))"
+          mkdir -p tools/validation/branding
+          cp branding/banner.png tools/validation/branding/banner.png
+          cp patch/ClassicBranding.gd tools/validation/ClassicBranding.gd
           "$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" --headless --path tools/validation --quit-after 300
           test -f output/validation.txt
           cat output/validation.txt
@@ -42,18 +47,18 @@ jobs:
           set -euo pipefail
           build_tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
           test -x "$build_tools/apksigner"
-          "$build_tools/zipalign" -f -p 4 output/SMW-RP6-Test-unsigned.apk output/SMW-RP6-Test-aligned.apk
+          "$build_tools/zipalign" -f -p 4 output/SMW-Classic-Controls-unsigned.apk output/SMW-Classic-Controls-aligned.apk
           keytool -genkeypair -keystore "$RUNNER_TEMP/test.jks" -storetype JKS -storepass android -keypass android -alias smw-test -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=SMW CI Temporary Test'
-          "$build_tools/apksigner" sign --ks "$RUNNER_TEMP/test.jks" --ks-key-alias smw-test --ks-pass pass:android --key-pass pass:android --out output/SMW-RP6-Test.apk output/SMW-RP6-Test-aligned.apk
-          "$build_tools/apksigner" verify --verbose output/SMW-RP6-Test.apk
-          "$build_tools/zipalign" -c -p 4 output/SMW-RP6-Test.apk
+          "$build_tools/apksigner" sign --ks "$RUNNER_TEMP/test.jks" --ks-key-alias smw-test --ks-pass pass:android --key-pass pass:android --out output/SMW-Classic-Controls.apk output/SMW-Classic-Controls-aligned.apk
+          "$build_tools/apksigner" verify --verbose output/SMW-Classic-Controls.apk
+          "$build_tools/zipalign" -c -p 4 output/SMW-Classic-Controls.apk
       - name: Verify patch contents
         run: python3 tools/verify_patch.py
       - uses: actions/upload-artifact@v4
         with:
           name: SMW-RP6-experimental-test
           path: |
-            output/SMW-RP6-Test.apk
+            output/SMW-Classic-Controls.apk
             output/validation.txt
             output/verification.json
             output/build-report.json

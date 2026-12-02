@@ -96,6 +96,29 @@ func _run() -> void:
 	for player in 1:
 		for event in settings["input/jump_%d" % player].events:
 			check(not (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_B), "A removed from normal jump P%d" % (player + 1))
+	var branding = load("res://ClassicBranding.gd").new()
+	get_tree().root.add_child(branding)
+	var title := Control.new()
+	title.name = "TitleScreen"
+	title.size = Vector2(480, 270)
+	var logo := TextureRect.new()
+	logo.name = "Logo"
+	logo.position = Vector2(142, 31)
+	logo.size = Vector2(196, 91)
+	title.add_child(logo)
+	add_child(title)
+	await get_tree().process_frame
+	var badge := logo.get_node_or_null("ClassicControlsBadge") as TextureRect
+	check(badge != null, "Title-screen Classic Controls badge attaches")
+	check(badge.texture is AtlasTexture, "Subtitle uses the supplied banner atlas")
+	check(badge.position.y >= logo.size.y and badge.position.y + badge.size.y + logo.position.y < 156, "Subtitle fits between original logo and menu")
+	check(badge.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Subtitle does not intercept menu input")
+	logo.hide()
+	check(not badge.is_visible_in_tree(), "Subtitle hides with logo during player setup")
+	logo.show()
+	check(badge.is_visible_in_tree(), "Subtitle returns with title logo")
+	branding.call("_attach_badge", title)
+	check(logo.get_child_count() == 1, "Title badge is not duplicated")
 	var report := "PASS: %d checks\n" % checks.size() + "\n".join(checks)
 	FileAccess.open("res://../../output/validation.txt", FileAccess.WRITE).store_string(report + "\n")
 	print(report)

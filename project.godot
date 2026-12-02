@@ -20,7 +20,9 @@ warnings/check_angle_interpolation_type_conflicting=false
 
 [application]
 
-config/name="SuperMarioWorldRemasteredPlus"
+config/version="1.1.2"
+
+config/name="Super Mario World Remastered+ CC"
 config/tags=PackedStringArray("die")
 run/main_scene="uid://dvbp0nouhoin8"
 config/use_custom_user_dir=true
@@ -30,9 +32,11 @@ boot_splash/show_image=false
 boot_splash/fullsize=false
 boot_splash/use_filter=false
 boot_splash/image="res://Assets/Sprites/UI/Splash.png"
-config/icon="uid://3pgeyxvjbjjm"
+config/icon="res://branding/icon.png"
 
 [autoload]
+
+ClassicBranding="*res://patch/ClassicBranding.gd"
 
 HandheldFix="*res://patch/HandheldFix.gd"
 

@@ -1,6 +1,6 @@
 """Patch only game data in the supplied APK; preserve the Android engine/code.
 
-Creates an independently installable test package, leaving the original saves alone.
+Maintains the Classic Controls package identity and applies branding updates.
 No external Python packages required. Run from the task directory.
 """
 from pathlib import Path
@@ -8,6 +8,7 @@ import hashlib
 import struct
 import zipfile
 import json
+from android_resources import rewrite_top_level_strings, bump_manifest_version
 
 ROOT = Path(__file__).resolve().parents[1]
 U32 = lambda n: struct.pack('<I', n)
@@ -43,10 +44,12 @@ def replace_button(data, old, new):
     return data.replace(pattern, replacement), data.count(pattern)
 
 def build():
+    from prepare_icons import prepare
+    prepare()
     original = ROOT / 'SuperMarioWorldRemasteredPlus.No.Touch.UI.apk'
     from download_input import verify
     verify(original)
-    result = ROOT / 'output/SMW-RP6-Test-unsigned.apk'
+    result = ROOT / 'output/SMW-Classic-Controls-unsigned.apk'
     result.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(original) as zin:
         config = settings_read(zin.read('assets/project.binary'))
@@ -55,6 +58,9 @@ def build():
         assert count == 1
         config['input/jump_0'], _ = replace_button(config['input/jump_0'], 1, 0)
         config['autoload/HandheldFix'] = U32(4) + string('*res://patch/HandheldFix.gd')
+        config['autoload/ClassicBranding'] = U32(4) + string('*res://patch/ClassicBranding.gd')
+        config['application/config/name'] = U32(4) + string('Super Mario World Remastered+ CC')
+        config['application/config/version'] = U32(4) + string('1.1.2')
         # Disable auto-exit even before autoload scripts enter the tree.
         config['application/config/quit_on_go_back'] = U32(1) + U32(0)
         patched = settings_write(config)
@@ -65,6 +71,8 @@ def build():
         replacements = {
             'assets/project.binary': patched,
             'assets/patch/HandheldFix.gd': script,
+            'assets/patch/ClassicBranding.gd': (ROOT / 'patch/ClassicBranding.gd').read_bytes(),
+            'assets/branding/banner.png': (ROOT / 'branding/banner.png').read_bytes(),
             'assets/patch/spin_jump.tres': spin,
             'assets/patch/jump_2.tres': jump2,
             'assets/Resources/Inputs/spin_jump.tres.remap': b'[remap]\npath="res://patch/spin_jump.tres"\n',
@@ -73,15 +81,22 @@ def build():
         oldpkg = 'com.example.supermarioworldremasteredplus'
         newpkg = 'com.example.supermarioworldremasteredtest'
         oldlabel = 'Super Mario World Remastered+'
-        newlabel = 'Super Mario World RP6 Test'.ljust(len(oldlabel))
-        assert len(oldpkg) == len(newpkg) and len(oldlabel) == len(newlabel)
+        newlabel = 'Super Mario World Remastered+ CC'
+        assert len(oldpkg) == len(newpkg)
         for name in ('AndroidManifest.xml', 'resources.arsc'):
             data = zin.read(name)
-            for old, new in ((oldpkg, newpkg), (oldlabel, newlabel)):
-                for encoding in ('utf-8', 'utf-16le'):
-                    data = data.replace(old.encode(encoding), new.encode(encoding))
+            # Package/authority strings retain their lengths and IDs for updates.
+            for encoding in ('utf-8', 'utf-16le'):
+                data = data.replace(oldpkg.encode(encoding), newpkg.encode(encoding))
+            data = rewrite_top_level_strings(data, {oldlabel: newlabel, '1.0.0': '1.1.2'})
+            if name == 'AndroidManifest.xml':
+                data = bump_manifest_version(data, 2)
             replacements[name] = data
         assert newpkg.encode('utf-16le') in replacements['AndroidManifest.xml']
+        for image in sorted((ROOT / 'branding/android').rglob('*.png')):
+            resource_path = 'res/' + image.relative_to(ROOT / 'branding/android').as_posix()
+            assert resource_path in zin.namelist()
+            replacements[resource_path] = image.read_bytes()
         with zipfile.ZipFile(result, 'w') as zout:
             seen = set()
             for info in zin.infolist():
@@ -96,7 +111,7 @@ def build():
                     zout.writestr(name, data, compress_type=zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(result) as z:
         assert z.testzip() is None
-    report = {'original_sha256': hashlib.sha256(original.read_bytes()).hexdigest(), 'test_package': newpkg, 'unsigned_apk': str(result.relative_to(ROOT)), 'engine': 'Original Godot 4.4.0 Android libraries and DEX retained', 'changed_entries': sorted(replacements)}
+    report = {'original_sha256': hashlib.sha256(original.read_bytes()).hexdigest(), 'package_id': newpkg, 'app_label': newlabel, 'version_name': '1.1.2', 'version_code': 2, 'unsigned_apk': str(result.relative_to(ROOT)), 'engine': 'Original Godot 4.4.0 Android libraries and DEX retained', 'changed_entries': sorted(replacements)}
     (ROOT / 'output/build-report.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report, indent=2))
 
