@@ -1,0 +1,47 @@
+name: Build experimental Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Download pinned upstream APK
+        run: python3 tools/download_input.py
+      - name: Patch game data
+        run: python3 tools/build_patch.py
+      - name: Align and sign experimental build
+        shell: bash
+        run: |
+          set -euo pipefail
+          build_tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          test -x "$build_tools/apksigner"
+          "$build_tools/zipalign" -f -p 4 output/SMW-RP6-Test-unsigned.apk output/SMW-RP6-Test-aligned.apk
+          keytool -genkeypair -keystore "$RUNNER_TEMP/test.jks" -storetype JKS -storepass android -keypass android -alias smw-test -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=SMW CI Temporary Test'
+          "$build_tools/apksigner" sign --ks "$RUNNER_TEMP/test.jks" --ks-key-alias smw-test --ks-pass pass:android --key-pass pass:android --out output/SMW-RP6-Test.apk output/SMW-RP6-Test-aligned.apk
+          "$build_tools/apksigner" verify --verbose output/SMW-RP6-Test.apk
+          "$build_tools/zipalign" -c -p 4 output/SMW-RP6-Test.apk
+      - name: Verify patch contents
+        run: python3 tools/verify_patch.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SMW-RP6-experimental-test
+          path: |
+            output/SMW-RP6-Test.apk
+            output/verification.json
+            output/build-report.json

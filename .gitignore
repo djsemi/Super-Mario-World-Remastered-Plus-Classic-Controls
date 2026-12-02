@@ -13,3 +13,16 @@ export_presets.cfg
 .mono/
 data_*/
 mono_crash.*.json
+
+# Local APK patch builds and private signing keys
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.pk8
+*.pem
+*.p12
+output/
+__pycache__/
+.DS_Store
+.signing/

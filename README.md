@@ -1,65 +1,66 @@
-<img width="784" height="364" alt="Logo" src="https://github.com/user-attachments/assets/46e03cf3-a666-408b-80e6-1f30a18ad440" />
+# Super Mario World Remastered Plus — Classic Controls
 
+An unofficial patch for BTFighter's **v1.1 No Touch UI Android build**, focused on Nintendo-style handheld controls and Android Back navigation.
 
-### Linux and MacOS are untested.
-This is a fork of Super Mario World Remastered Plus that adds personal changes to the game.
+**Experimental prerelease: APK signatures and package contents have been checked; Android gameplay has not yet been verified.** Reports from Retroid Pocket 6 and other handheld users are welcome.
 
+## What changes
 
-### Download: https://github.com/BTFighter/Super-Mario-World-Remastered-Plus/releases
+- **A (east face button) → spin jump** for player one, with the Retroid set to Nintendo button layout.
+- **B (south face button) → regular jump**. Player setup also uses these mappings instead of assigning both face buttons to regular jump.
+- An inward **Android Back edge swipe opens the existing pause menu** during a level or on the world map, instead of allowing Godot to exit. Repeated Back gestures keep it paused; select Resume to continue.
+- Back is ignored during transitions/cutscenes that prohibit pausing and outside gameplay. This patch does not add a new launcher or remapping menu.
 
+Physical button labels depend on the handheld's Android controller-layout setting. On an Xbox layout, the same east face button is labelled B.
 
+## Install
 
-# Requires an original SMW SNES ROM to play! (Not All-Stars +SMW or SMA2)
+Download **`SMW-RP6-Test.apk` from Releases**. That is the installable file.
 
+It appears as **Super Mario World RP6 Test** and installs alongside the original app. Keep the original installation while testing. The test package has its own internal saves, and may ask you to select your own original Super Mario World ROM again. No ROM is supplied here.
 
+## Please test
 
-# This does NOT act as a replacement for the original Super Mario World. Super Mario World can be played on Nintendo Switch, through Nintendo Switch Online
+1. Normal jump, spin jump from the ground, and running while jumping.
+2. Controls after using player/controller setup.
+3. An inward edge swipe during a level: pause menu opens, then Resume continues the same level.
+4. A second edge swipe while paused: remains paused.
+5. Back on the world map and during transitions.
 
-## Personal Changes/Features
+For an issue, include the APK version, device, Android version, controller-layout setting, what you pressed, and what happened.
 
-- Added "Lives System" feature.
-    - Classic: No changes.
-    - Mario Maker: All players need to be dead to lose a life. (COOP Only)
+## Build from the original APK
 
-- ROMS can now be loaded in the game folder. ROMS in %APPDATA% still work.
+Requires Python 3, a JDK with `keytool`, and Android SDK Build Tools (`zipalign`, `apksigner`). No Python packages are required.
 
-## SMWR+ Features
+```sh
+python3 tools/download_input.py
+python3 tools/build_patch.py
+zipalign -f -p 4 output/SMW-RP6-Test-unsigned.apk output/SMW-RP6-Test-aligned.apk
 
-- Added option to swim faster when holding run button
+# Create this key once, and retain it privately for future compatible updates.
+keytool -genkeypair -keystore test.jks -storetype JKS -alias smw-test \
+  -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=SMW Local Test"
 
-- Added the ability to disable auto scrolling in the settings
+apksigner sign --ks test.jks --ks-key-alias smw-test \
+  --out output/SMW-RP6-Test.apk output/SMW-RP6-Test-aligned.apk
+apksigner verify --verbose output/SMW-RP6-Test.apk
+zipalign -c -p 4 output/SMW-RP6-Test.apk
+python3 tools/verify_patch.py
+```
 
-- Added option to climb faster
+Only publish the signed `SMW-RP6-Test.apk`; unsigned/aligned APKs are intermediate files. Builds signed with different keys cannot update one another in place. Repository CI uses a temporary test key and produces a separately downloadable test artifact; retain one private release key for published updates.
 
-- added the ability to skip any cutscene including: The opening, Switch Palace Message, and the Castle Demolition cutscenes.
+## How it works
 
-- Sped up world map running speed
+The patch edits Godot's binary project settings, redirects the controller-assignment input resources, and adds the small `HandheldFix.gd` autoload. It changes the Android package ID to `com.example.supermarioworldremasteredtest` for separate testing. The original Android engine libraries, DEX, assets, and gameplay scripts are preserved. The build script accepts only the exact upstream APK hash documented in `tools/download_input.py`.
 
-- Sped up level enter timer
+`tools/verify_patch.py` decodes the packaged input settings, checks the patch autoload and resource redirects, and compares unrelated APK entries with the original. These structural checks do not prove gameplay or physical-controller behavior; see `docs/verification.json` for the initial build's results.
 
-- Fixed Buzzy Beetle not being able to kill enemies when holding shell
+## Credits
 
-- Completely Open Source
+- [BTFighter / Super-Mario-World-Remastered-Plus](https://github.com/BTFighter/Super-Mario-World-Remastered-Plus): base v1.1 APK and source.
+- [JHDev2006 / Super-Mario-World-Remastered-Public](https://github.com/JHDev2006/Super-Mario-World-Remastered-Public): upstream Godot remake.
+- The supplied source license credits Douglas Thompson (2023); its ISC notice is retained in `LICENSE`.
 
-
-
-### Windows/Linux
-
-1. Go to the 'Releases' page
-
-2. Look for the latest version
-
-3. Download the .zip for your OS
-
-4. Extract and run
-
-5. Enjoy!
-
-
-
-### You are more than welcome to fork the repository and release new content / fixes as you wish.
-
-
-
-
-
+This fork retains the upstream game source and adds the handheld patch and build scripts. The original README is preserved in [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md). It is an unofficial community modification, not an official Nintendo release. Existing upstream and third-party assets retain their original ownership and notices.

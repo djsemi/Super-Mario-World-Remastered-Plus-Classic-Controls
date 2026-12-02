@@ -1,0 +1,22 @@
+{
+  "structural_checks": [
+    "APK ZIP CRCs valid",
+    "Player 1 east face button maps to spin jump",
+    "Player 1 A no longer also triggers regular jump",
+    "Back handler registered as autoload",
+    "Android Back auto-quit disabled in project settings",
+    "Unrelated project settings unchanged",
+    "spin_jump controller reassignment uses patched resource",
+    "jump_2 controller reassignment uses patched resource",
+    "Controller assignment restores A for spin jump",
+    "Controller assignment keeps normal jump on south face button",
+    "Only intended APK entries changed; native libraries, DEX, and game content preserved",
+    "Test package has separate Android identity",
+    "Original file-provider authority removed from test manifest",
+    "Packaged Back handler matches editable source"
+  ],
+  "structural_checks_passed": 14,
+  "apk_sha256": "3cad2130e72afb68269c55fc422a0ea73b72e66083aea1a093f2f5490a9b2a57",
+  "runtime_tested": false,
+  "runtime_limitation": "Android gameplay and physical controller/Back-gesture validation pending."
+}
