@@ -25,6 +25,17 @@ jobs:
         run: python3 tools/download_input.py
       - name: Patch game data
         run: python3 tools/build_patch.py
+      - name: Validate Back handler in Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64"
+          python3 -c "import zipfile,pathlib; pathlib.Path('output/project.binary').write_bytes(zipfile.ZipFile('output/SMW-RP6-Test-unsigned.apk').read('assets/project.binary'))"
+          "$RUNNER_TEMP/godot/Godot_v4.4.1-stable_linux.x86_64" --headless --path tools/validation --quit-after 300
+          test -f output/validation.txt
+          cat output/validation.txt
       - name: Align and sign experimental build
         shell: bash
         run: |
@@ -43,5 +54,6 @@ jobs:
           name: SMW-RP6-experimental-test
           path: |
             output/SMW-RP6-Test.apk
+            output/validation.txt
             output/verification.json
             output/build-report.json
